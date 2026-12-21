@@ -1,0 +1,23 @@
+{
+  "name": "Ohio Arb War Room",
+  "short_name": "Arb War Room",
+  "description": "Ohio 2027 Multi-Book Arbitrage, Live In-Game & Boost Optimizer",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#05080f",
+  "theme_color": "#05080f",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

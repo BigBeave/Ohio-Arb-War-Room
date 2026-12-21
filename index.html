@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arb War Room">
+<meta name="theme-color" content="#05080f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<title>Ohio Arb War Room (5G Mobile + PC)</title>
+<style>
+:root{--bg:#05080f;--panel:#0f1624;--panel2:#151e31;--line:rgba(255,255,255,.09);--gold:#D4AF37;--gold-lt:#F3E5AB;--green:#00E676;--red:#FF5252;--amber:#FBBF24;--blue:#38BDF8;--text:#F8FAFC;--muted:#94A3B8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4}
+header{position:sticky;top:0;z-index:20;background:rgba(7,11,21,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:max(9px,env(safe-area-inset-top)) 14px 9px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:17px;color:var(--gold-lt);margin-right:6px;white-space:nowrap}
+button,.btn,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pill{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--panel2)}
+.pill.ok{color:var(--green);border-color:rgba(0,230,118,.4)}.pill.warn{color:var(--amber);border-color:rgba(251,191,36,.45)}.pill.bad{color:var(--red);border-color:rgba(255,82,82,.45)}.pill.new{background:var(--green);color:#022;border:none;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.55}}
+button,.btn{background:#1b2740;color:var(--text);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:6px 11px;font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--gold);color:var(--gold-lt)}
+button.primary{background:var(--green);color:#03140b;border:none}button.primary:hover{color:#000;filter:brightness(1.1)}
+input,select{background:#070b14;color:var(--gold-lt);border:1px solid rgba(212,175,55,.55);border-radius:7px;padding:6px 9px;font-size:13.5px;font-weight:600}
+input[type=number]{width:96px}
+main{padding:14px;max-width:1500px;margin:0 auto}
+h2{font-size:16px;color:var(--gold-lt);margin:18px 0 10px;display:flex;align-items:center;gap:10px}
+.muted{color:var(--muted);font-size:12.5px}.g{color:var(--green)}.r{color:var(--red)}.warn{color:var(--amber)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:14px}
+@media(max-width:620px){.cards{grid-template-columns:1fr}}
+.arb-card{background:linear-gradient(160deg,rgba(0,230,118,.09),var(--panel) 45%);border:2px solid rgba(0,230,118,.45);border-radius:14px;padding:14px}
+.arb-card.is-new{border-color:var(--green);box-shadow:0 0 22px rgba(0,230,118,.35)}
+.arb-card.boost{background:linear-gradient(160deg,rgba(56,189,248,.10),var(--panel) 45%);border-color:rgba(56,189,248,.5)}
+.arb-card.live-game{background:linear-gradient(160deg,rgba(255,82,82,.14),var(--panel) 45%);border-color:rgba(255,82,82,.65)}
+.arb-card.unverified{background:linear-gradient(160deg,rgba(251,191,36,.12),var(--panel) 45%);border-color:rgba(251,191,36,.55)}
+.pill.live{background:#FF5252;color:#fff;border:none;animation:pulse 1.1s infinite}
+@media(max-width:680px){button,.btn{min-height:40px;padding:8px 12px;font-size:13px}button.launch-both{padding:12px 14px;font-size:15px}header{padding:10px 10px;gap:7px}main{padding:10px}}
+.arb-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.arb-profit{font-size:26px;font-weight:900;color:var(--green);letter-spacing:.3px}
+.boost .arb-profit{color:var(--blue)}
+.arb-sub{font-size:12.5px;color:var(--muted);font-weight:600}
+.arb-game{font-size:16px;font-weight:800;margin-top:6px}
+.arb-meta{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.legs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.leg{background:var(--panel2);border:1px solid var(--line);border-left:6px solid var(--bc);border-radius:10px;padding:10px 11px}
+.leg-step{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.leg-book{font-size:20px;font-weight:900;margin:2px 0}
+.leg-bet{font-size:14px;font-weight:700;min-height:38px}
+.leg-row{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 4px;gap:8px}
+.leg-odds{font-size:28px;font-weight:900;color:var(--gold-lt)}
+.leg-stake{font-size:21px;font-weight:900;color:var(--green);white-space:nowrap}
+.leg-k{font-size:12px;margin:4px 0;color:var(--blue)}
+.rule{font-size:12.5px;font-weight:700;margin-top:3px}.rule.ok{color:var(--green)}.rule.no{color:var(--red)}
+.leg-pay{font-size:12px;color:var(--muted);margin-top:5px}
+.open{margin-top:8px;font-size:12px}
+.outcomes{margin-top:10px;font-size:13px;background:rgba(0,0,0,.25);border-radius:8px;padding:7px 10px}
+details.recalc{margin-top:8px}details summary{cursor:pointer;font-size:12.5px;color:var(--blue);font-weight:700}
+.rc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.rc-grid label{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}.rc-grid input{width:100%}
+.rc-out{font-size:13px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.form-grid label{font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}.form-grid input,.form-grid select{width:100%}
+.bal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bal-grid label{font-size:12px;font-weight:700;display:flex;flex-direction:column;gap:3px}.bal-grid input{width:100%}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}th{font-size:10.5px;text-transform:uppercase;color:var(--muted)}
+code{background:rgba(0,0,0,.45);color:var(--gold-lt);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:11.5px}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.alt{font-size:12.5px;margin-top:8px;color:var(--muted)}.alt div{margin-top:3px}
+.pill.p2p{background:rgba(0,211,149,.18);color:#00D395;border-color:rgba(0,211,149,.55)}
+.pill.hot{background:rgba(255,82,82,.2);color:var(--red);border-color:rgba(255,82,82,.55)}
+.btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+button.launch-both{width:100%;margin-top:10px;padding:10px 14px;font-size:14px;font-weight:900;background:linear-gradient(90deg,#00E676,#00D395);color:#02160c;border:none;border-radius:9px;letter-spacing:.3px}
+button.launch-both:hover{filter:brightness(1.1);color:#000}
+button.fire-kalshi{background:linear-gradient(90deg,#00D395,#38BDF8);color:#02141a;border:none;font-weight:900;padding:7px 11px}
+button.fire-kalshi:hover{filter:brightness(1.1);color:#000}
+button.copy-btn{background:#121b2d;color:var(--gold-lt);border:1px solid rgba(212,175,55,.4);font-size:11.5px;padding:5px 8px}
+button.active-toggle{background:rgba(0,211,149,.22);border-color:#00D395;color:#00D395}
+button.switch-on{background:rgba(0,230,118,.22);border:2px solid var(--green);color:var(--green);font-weight:900}
+button.switch-off{background:rgba(255,82,82,.24);border:2px solid var(--red);color:#ff8a8a;font-weight:900}
+.toast{position:fixed;bottom:18px;right:18px;background:#0f1c2e;border:2px solid var(--green);color:var(--text);padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;z-index:99;box-shadow:0 8px 28px rgba(0,0,0,.6);display:none}
+.lock-overlay{position:fixed;inset:0;z-index:200;background:#05080f;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-box{width:100%;max-width:340px;background:var(--panel);border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:24px 20px;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.7)}
+.lock-box h2{justify-content:center;margin:0 0 6px;font-size:20px}
+.lock-box input{width:100%;text-align:center;font-size:24px;letter-spacing:8px;padding:12px;margin:14px 0 12px}
+.lock-box button{width:100%;padding:12px;font-size:15px}
+.hidden{display:none !important}
+.ios-tabbar,.mobile-only{display:none}
+@media(max-width:768px){
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .desktop-only{display:none !important}
+  .mobile-only{display:block}
+  header{padding:max(10px,env(safe-area-inset-top)) 10px 8px;gap:6px}
+  header h1{font-size:15.5px;margin-right:auto}
+  .tab-pane{display:none}
+  .tab-pane.active-tab{display:block}
+  #tab-bankroll #balPanel,#tab-bankroll #heatPanel{display:block !important}
+  .ios-tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(7,11,21,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.12);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .ios-tab{background:transparent;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 2px;border-radius:10px;font-size:11px;font-weight:700;min-height:48px;position:relative}
+  .ios-tab .ico{font-size:19px;line-height:1}
+  .ios-tab.active{color:var(--green);background:rgba(0,230,118,.11)}
+  .ios-tab:hover{border:none;color:var(--green)}
+  .tab-badge{position:absolute;top:2px;right:14%;background:var(--green);color:#02160c;font-size:10px;font-weight:900;padding:1px 5px;border-radius:9px;min-width:17px;text-align:center;line-height:1.2}
+  .tab-badge.zero{display:none}
+  .tab-badge.blue{background:var(--blue)}
+  .toast{bottom:calc(82px + env(safe-area-inset-bottom));left:12px;right:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+<div id="lockOverlay" class="lock-overlay hidden">
+  <div class="lock-box">
+    <h2>🔒 War Room Locked</h2>
+    <p class="muted">Enter your private 6-digit PIN to decrypt your live feed.</p>
+    <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="••••••" onkeydown="if(event.key==='Enter')unlockWithInput()">
+    <button class="primary" onclick="unlockWithInput()">🔓 Unlock</button>
+    <p id="pinErr" class="r" style="margin-top:10px;font-size:12.5px;min-height:18px"></p>
+  </div>
+</div>
+<header>
+  <h1>⚡ Ohio Arb War Room</h1>
+  <button id="masterSwitchBtn" class="switch-on" onclick="toggleScanner()">🟢 SCANNER: ON (1m)</button>
+  <span id="status" class="pill">Loading…</span>
+  <button class="primary" id="scanBtn" onclick="scanNow()">🔄 Scan Now</button>
+  <span class="muted desktop-only">Stake per arb $</span><input type="number" id="bankroll" class="desktop-only" min="20" step="25" oninput="setBankroll(this.value)">
+  <button class="desktop-only" onclick="setBankroll(250)">$250</button><button class="desktop-only" onclick="setBankroll(500)">$500</button><button class="desktop-only" onclick="setBankroll(1000)">$1K</button><button class="desktop-only" onclick="setBankroll(2500)">$2.5K</button>
+  <button class="desktop-only" onclick="toggle('balPanel')">💰 My Balances</button>
+  <button class="desktop-only" onclick="toggle('heatPanel')">🔥 Book Heat</button>
+  <button id="p2pTiltBtn" class="desktop-only" onclick="toggleP2PTilt()">🛡️ Tilt Profit → Kalshi: ON</button>
+  <button id="soundBtn" class="desktop-only" onclick="toggleSound()">🔔 Sound On</button>
+  <button class="desktop-only" onclick="enableNotify()">🖥 Desktop Alerts</button>
+  <button class="desktop-only" onclick="forceUpdateApp()" title="Pull latest War Room code & clear cache">⬇️ Update App</button>
+  <span id="kalshiPill" class="pill"></span>
+</header>
+<main>
+  <div id="pausedBanner" class="panel hidden" style="border:2px solid var(--red);background:rgba(255,82,82,.12);text-align:center;font-weight:800;color:#ffb4b4">🔴 SCANNER PAUSED — Zero sportsbook/Kalshi API calls &amp; zero phone alerts. Tap the red switch above to resume 1-minute live scanning.</div>
+
+  <section id="tab-bankroll" class="tab-pane" data-tab="bankroll">
+    <div class="panel mobile-only">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <b>⚡ Stake &amp; App Controls</b>
+      </div>
+      <div class="btn-row" style="margin-top:0">
+        <span class="muted">Stake $</span><input type="number" id="bankrollMob" min="20" step="25" style="width:92px" oninput="setBankroll(this.value)">
+        <button onclick="setBankroll(250)">$250</button><button onclick="setBankroll(500)">$500</button><button onclick="setBankroll(1000)">$1K</button><button onclick="setBankroll(2500)">$2.5K</button>
+      </div>
+      <div class="btn-row">
+        <button id="p2pTiltBtnMob" onclick="toggleP2PTilt()">🛡️ Tilt Profit → Kalshi: ON</button>
+        <button id="soundBtnMob" onclick="toggleSound()">🔔 Sound On</button>
+        <button id="iosScBtnMob" onclick="toggleIosShortcuts()">📱 iOS Shortcuts Launcher: OFF</button>
+        <button onclick="lockApp()" style="border-color:var(--amber);color:var(--amber)">🔒 Lock</button>
+        <button onclick="forceUpdateApp()" style="border-color:var(--blue);color:var(--blue)">⬇️ Update App (<span id="appVerMob">v2.3</span>)</button>
+      </div>
+    </div>
+
+    <div id="balPanel" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <b>💰 Cash in each app</b><span class="muted">Optional. Leave blank = no limit. Cards shrink to fit what you have.</span>
+      </div>
+      <div class="bal-grid" id="balGrid"></div>
+    </div>
+
+    <div id="heatPanel" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <b>🔥 Retail Book Heat Tracker (Anti-Limiting Guard)</b><span class="muted">Track approx net +/- P&amp;L per retail Ohio book. Any book &ge; +$350 flashes HOT so you tilt profits away from it &amp; onto Kalshi (P2P never limits!).</span>
+      </div>
+      <div class="bal-grid" id="heatGrid"></div>
+    </div>
+  </section>
+
+  <section id="tab-strike" class="tab-pane active-tab" data-tab="strike">
+    <div id="liveSection" class="hidden">
+      <h2>🔴 LIVE IN-GAME / HALFTIME ARBS <span id="liveCount" class="pill live">0</span> <span class="muted" style="font-weight:400">Move fast — verify both slips before tapping!</span></h2>
+      <div id="liveCards" class="cards"></div>
+    </div>
+
+    <h2>🔒 STRIKE NOW: Verified Guaranteed Arbs <span id="arbCount" class="pill ok">0</span></h2>
+    <div id="arbCards" class="cards"></div>
+
+    <details id="watchSection" class="panel" style="margin-top:14px;border-color:rgba(251,191,36,.45)">
+      <summary style="font-size:14.5px;color:var(--amber);font-weight:800">⚠️ BIG-ARB WATCH (&gt;6% or Single-Book Spike — Verify Both Apps First!) <span id="watchCount" class="pill warn">0</span></summary>
+      <p class="muted" style="margin:6px 0 10px">These do NOT buzz your phone automatically. 9/10 are temporary feed spikes, 1/10 is a real sudden-injury jackpot — tap Launch Both to verify in 5 seconds before betting!</p>
+      <div id="watchCards" class="cards"></div>
+    </details>
+  </section>
+
+  <section id="tab-boosts" class="tab-pane" data-tab="boosts">
+    <h2>🚀 Boost &amp; No-Sweat Optimizer <span class="muted" style="font-weight:400">Enter Profit Boosts, Bonus Bets, or Hard Rock No Sweat tokens!</span></h2>
+    <div class="panel">
+      <div class="form-grid">
+        <label>App<select id="bBook"></select></label>
+        <label>Type<select id="bType" onchange="boostTypeChanged()"><option value="boost">Profit Boost %</option><option value="bonus">Bonus Bet / Free Bet</option><option value="nosweat">No Sweat Bet (70% refund val)</option></select></label>
+        <label id="bPctWrap">Boost %<input type="number" id="bPct" value="50" min="1"></label>
+        <label><span id="bMaxLbl">Max wager $</span><input type="number" id="bMax" value="25" min="1"></label>
+        <label id="bCapWrap">Max extra winnings $ (optional)<input type="number" id="bCap" placeholder="none"></label>
+        <label>Sport<select id="bSport"><option>ANY</option><option>NFL</option><option>NBA</option><option>NHL</option><option>NCAAF</option><option>NCAAB</option></select></label>
+        <label>Market<select id="bMarket"><option value="ANY">Any</option><option value="ML">Moneyline</option><option value="SP">Spread</option><option value="TO">Total</option></select></label>
+        <label>Min odds (optional)<input type="text" id="bMin" placeholder="e.g. -200"></label>
+        <label>Label (optional)<input type="text" id="bLabel" placeholder="e.g. NBA 50% token"></label>
+        <button class="primary" onclick="addBoost()">+ Add Boost</button>
+      </div>
+    </div>
+    <div id="boostCards" class="cards"></div>
+  </section>
+
+  <section id="tab-calc" class="tab-pane" data-tab="calc">
+    <h2>🧮 Quick Hedge Calculator</h2>
+    <div class="panel">
+      <div class="form-grid">
+        <label>Bet A odds (e.g. +250 or 58c)<input id="hA" value="+250" oninput="hedgeCalc()"></label>
+        <label>Bet A stake $<input id="hS" value="100" oninput="hedgeCalc()"></label>
+        <label>Bet A type<select id="hT" onchange="hedgeCalc()"><option value="normal">Normal</option><option value="boost">Profit Boost</option><option value="bonus">Bonus Bet</option></select></label>
+        <label>Boost % (if boosted)<input id="hP" value="50" oninput="hedgeCalc()"></label>
+        <label>Bet B odds (other side)<input id="hB" value="-230" oninput="hedgeCalc()"></label>
+      </div>
+      <div id="hOut" class="rc-out" style="margin-top:10px"></div>
+    </div>
+
+    <details class="panel"><summary style="font-size:14px">📊 Extra edges: Middles, +EV, Kalshi whale signals</summary><div id="extras" style="margin-top:10px"></div></details>
+  </section>
+  <p class="muted" style="margin:14px 0 30px">Ohio sportsbook bets are placed by you in your own apps. Kalshi pure arbs auto-execute through your Kalshi API key. Always check both bet slips before submitting. · <span id="appVerFoot">War Room v2.3</span> · <a href="#" onclick="forceUpdateApp();return false" style="color:var(--blue)">⬇️ Check for App Update</a></p>
+</main>
+<nav class="ios-tabbar" aria-label="War Room Navigation">
+  <button class="ios-tab active" data-tab-btn="strike" onclick="switchTab('strike')"><span class="ico">⚡</span><span>Strike</span><span id="badgeStrike" class="tab-badge zero">0</span></button>
+  <button class="ios-tab" data-tab-btn="boosts" onclick="switchTab('boosts')"><span class="ico">🚀</span><span>Boosts</span><span id="badgeBoosts" class="tab-badge blue zero">0</span></button>
+  <button class="ios-tab" data-tab-btn="bankroll" onclick="switchTab('bankroll')"><span class="ico">💰</span><span>Cash</span></button>
+  <button class="ios-tab" data-tab-btn="calc" onclick="switchTab('calc')"><span class="ico">🧮</span><span>Calc</span></button>
+</nav>
+<div id="toast" class="toast"></div>
+
+<script>
+'use strict';
+const APP_VERSION='v2.3';
+const IS_IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const LS={get(k,d){try{const v=localStorage.getItem('wr_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){localStorage.setItem('wr_'+k,JSON.stringify(v))}};
+const IS_LOCAL=/^(127\.0\.0\.1|localhost|192\.168\.|10\.)/.test(location.hostname);
+const ENC_CFG={"v":1,"iter":150000,"s":"M2CdvhHfNBi5xfbcHv92oQ==","iv":"cENRNPSI2k6m3JMr","ct":"F0PC3G+tr4UaPPd8lVXAuqWDP3ekMrZOK5aK1GKK5Z0k0Cb+Gfoo1QtI4dhWN4e3PryxNrFtohkfJKv0msXJY2IihXXrGyWvOQmOS3eerT551TgzQY/L/NNDKMCSCfpATlaGAxZv9wgGLUkukBdbCu0exXzaNzWWtpiVHXguqetlnVDd/1bIRLXlKG3BRtFi3BgBECpbnnYnnsIxBGfPBoH9pxBq/yIPirm6fUkSoxWbeByaaFZQKLc8pmczP6YtCcDIOXQ="};
+let GIST_RAW_URL='',CTRL_NTFY_URL='',AES_KEY=null,UNLOCKED=IS_LOCAL;
+const S={bankroll:LS.get('bankroll',500),balances:LS.get('balances',{}),heat:LS.get('heat',{}),p2pTilt:LS.get('p2pTilt',true),iosShortcuts:LS.get('iosShortcuts',false),boosts:LS.get('boosts',[]),sound:LS.get('sound',true),seen:LS.get('seen2',{})};
+let SCAN=null,BOARD={games:[]},BOOKS=[],SERVER={},BOARD_STAMP=null,FIRST_LOAD=true,RC={},SCANNER_ON=true,SCAN_MINS=1,PENDING_TOGGLE_UNTIL=0;
+
+const b64ToBuf=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derivePinKey(pin){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64ToBuf(ENC_CFG.s),iterations:ENC_CFG.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+}
+async function decryptObj(key,ivB64,ctB64){
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBuf(ivB64)},key,b64ToBuf(ctB64));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryUnlock(pin,silent){
+  const errEl=$('pinErr');
+  try{
+    const key=await derivePinKey(String(pin||'').trim());
+    const cfg=await decryptObj(key,ENC_CFG.iv,ENC_CFG.ct);
+    AES_KEY=key;GIST_RAW_URL=cfg.gist_url;CTRL_NTFY_URL=cfg.ctrl_ntfy_url;UNLOCKED=true;
+    LS.set('pin',String(pin).trim());
+    $('lockOverlay').classList.add('hidden');
+    if(errEl)errEl.textContent='';
+    await load();
+    return true;
+  }catch(e){
+    if(!silent&&errEl)errEl.textContent='Wrong PIN. Try again.';
+    return false;
+  }
+}
+async function unlockWithInput(){
+  const v=($('pinInput').value||'').trim();
+  if(!v){$('pinErr').textContent='Enter your PIN';return}
+  await tryUnlock(v,false);
+}
+function lockApp(){
+  if(IS_LOCAL){showToast('Local PC mode is already private on 127.0.0.1');return}
+  localStorage.removeItem('wr_pin');
+  AES_KEY=null;GIST_RAW_URL='';CTRL_NTFY_URL='';UNLOCKED=false;SCAN=null;BOARD={games:[]};
+  $('pinInput').value='';$('pinErr').textContent='';
+  $('lockOverlay').classList.remove('hidden');
+}
+
+function showToast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._tm);t._tm=setTimeout(()=>{t.style.display='none'},3200)}
+function copyText(txt,label){try{navigator.clipboard.writeText(String(txt));showToast('Copied '+(label||txt)+' to clipboard!')}catch(e){showToast('Value: '+txt)}}
+const jsq=s=>String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+function leagueUrl(book,league,kObj){
+  if(kObj&&kObj.url)return kObj.url;
+  const bi=bookInfo(book);
+  if(bi.leagues&&league&&bi.leagues[league])return bi.leagues[league];
+  return bi.url||'#';
+}
+function iosLaunchHref(bookShort,webUrl){
+  if(IS_IOS&&S.iosShortcuts){
+    return 'shortcuts://run-shortcut?name=OpenBook&input=text&text='+encodeURIComponent(bookShort);
+  }
+  if(IS_IOS&&String(bookShort||'').toLowerCase()==='robinhood'){
+    return 'https://robinhood.com/stocks/SPY';
+  }
+  return webUrl;
+}
+function toggleIosShortcuts(){
+  S.iosShortcuts=!S.iosShortcuts;
+  LS.set('iosShortcuts',S.iosShortcuts);
+  updateIosShortcutsBtn();
+  renderArbs();
+  renderBoosts();
+  showToast(S.iosShortcuts?'📱 iOS Shortcuts Launcher ON (runs your "OpenBook" Shortcut)':'🌐 Using direct iOS Universal Links');
+}
+function updateIosShortcutsBtn(){
+  const b=$('iosScBtnMob');if(!b)return;
+  b.textContent=S.iosShortcuts?'📱 iOS Shortcuts Launcher: ON':'📱 iOS Shortcuts Launcher: OFF';
+  b.classList.toggle('active-toggle',S.iosShortcuts);
+}
+function launchBoth(u1,n1,u2,n2,searchTerm){
+  copyText(searchTerm,'team "'+searchTerm+'"');
+  window.open(u1,'wr_'+n1,'noopener');
+  setTimeout(()=>window.open(u2,'wr_'+n2,'noopener'),180);
+}
+async function forceUpdateApp(){
+  showToast('⬇️ Updating War Room app to latest version...');
+  try{
+    if('serviceWorker' in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      for(const reg of regs){
+        try{await reg.update()}catch(e){}
+        if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
+      }
+    }
+    if('caches' in window){
+      const keys=await caches.keys();
+      await Promise.all(keys.map(k=>caches.delete(k)));
+    }
+  }catch(e){}
+  const base=location.href.split('?')[0];
+  location.replace(base+'?u='+Date.now());
+}
+async function fireKalshiLeg(btnId,ticker,side,contracts,askPx,costUsd){
+  if(!confirm(`FIRE LIVE KALSHI ORDER NOW?\n\nBuy ${contracts} contracts of ${side.toUpperCase()} on ${ticker}\nLimit Price: ${Math.round(askPx*100)}c (~$${costUsd.toFixed(2)})\n\nMake sure you already placed the Ohio sportsbook leg first!`))return;
+  const btn=$(btnId);if(btn){btn.disabled=true;btn.textContent='⏳ Firing Kalshi API...'}
+  try{
+    const r=await fetch('/api/kalshi/fire',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticker,side,contracts,limit_px:askPx})});
+    const j=await r.json();
+    if(j.ok){if(btn){btn.textContent='✅ KALSHI ORDER SENT ('+(j.order.id||'OK').slice(0,8)+')';btn.style.background='#00E676'}showToast('Kalshi leg executed! Order '+(j.order.id||''))}
+    else{if(btn){btn.disabled=false;btn.textContent='⚡ Retry Kalshi Leg'}alert('Kalshi order refused: '+(j.error||'unknown'))}
+  }catch(e){if(btn){btn.disabled=false;btn.textContent='⚡ Retry Kalshi Leg'}alert('Error calling War Room server: '+e.message)}
+}
+function toggleP2PTilt(){S.p2pTilt=!S.p2pTilt;LS.set('p2pTilt',S.p2pTilt);updateTiltBtn();renderArbs()}
+function updateTiltBtn(){['p2pTiltBtn','p2pTiltBtnMob'].forEach(id=>{const b=$(id);if(!b)return;b.textContent=S.p2pTilt?'🛡️ Tilt Profit → Kalshi: ON':'🛡️ Tilt Profit → Kalshi: OFF';b.classList.toggle('active-toggle',S.p2pTilt)})}
+function switchTab(tab){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.toggle('active-tab',p.dataset.tab===tab));
+  document.querySelectorAll('.ios-tab').forEach(b=>b.classList.toggle('active',b.dataset.tabBtn===tab));
+  LS.set('tab',tab);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const amToDec=am=>am>=100?1+am/100:1+100/Math.abs(am);
+const decToAmX=d=>d>=2?(d-1)*100:-100/Math.max(d-1,1e-9);
+const fmtAm=am=>(am==null||isNaN(am))?'—':(am>0?'+':'')+Math.round(am);
+const money=v=>(v<0?'-$':'$')+Math.abs(v).toFixed(2);
+const money0=v=>'$'+(Number.isInteger(v)?v.toLocaleString():v.toFixed(2));
+const isK=b=>/kalshi/i.test(b||'');
+const shortTeam=t=>String(t||'').replace(/ \(.*\)$/,'').replace(/ to WIN$/,'');
+const kFee=p=>0.07*p*(1-p);
+
+function bookInfo(name){const n=String(name||'').toLowerCase();return BOOKS.find(b=>n.startsWith(b.short.toLowerCase()))||{name:name,short:String(name||'').replace(/ OH$/,''),url:'#',color:'#64748b'}}
+function bal(book){const v=S.balances[bookInfo(book).short];return(v===undefined||v===''||v===null||isNaN(Number(v)))?null:Number(v)}
+function walk(dOther,minRoi){const t=1/(1+minRoi/100)-1/dOther;if(t<=0)return null;return Math.ceil(decToAmX(1/t)-1e-9)}
+function kalshiMaxCents(dMin){const maxCost=1/dMin;for(let c=99;c>=1;c--){const p=c/100;if(p+kFee(p)<=maxCost)return c}return null}
+function parseOdds(s){s=String(s||'').trim();if(!s)return null;const m=s.match(/^(\d+(?:\.\d+)?)\s*(c|¢)$/i);if(m){const p=Number(m[1])/100;if(p<=0||p>=1)return null;return 1/(p+kFee(p))}const n=Number(s.replace('+',''));if(!n||Math.abs(n)<100)return null;return amToDec(n)}
+
+/* ---------- ARB STRIKE CARDS ---------- */
+function planArb(a){
+  const ex1=isK(a.book_1),ex2=isK(a.book_2),d1=a.odds_1_dec,d2=a.odds_2_dec;
+  const inv=1/d1+1/d2,f1=(1/d1)/inv,f2=(1/d2)/inv;
+  let bank=Number(S.bankroll)||500,limited=null;
+  const b1=bal(a.book_1),b2=bal(a.book_2);
+  if(b1!=null&&bank*f1>b1){bank=b1/f1;limited=bookInfo(a.book_1).short}
+  if(b2!=null&&bank*f2>b2){bank=b2/f2;limited=bookInfo(a.book_2).short}
+
+  // Anti-Limiting P2P Profit-Tilt: When one leg is Kalshi (P2P never limits!) and Tilt is ON,
+  // put minimum break-even (+$0.50) on the retail Ohio book and stack ~95% of the arb profit onto Kalshi!
+  const isP2P=(ex1!==ex2);
+  if(isP2P&&S.p2pTilt){
+    const retailIs1=!ex1;
+    const dRet=retailIs1?d1:d2, dKal=retailIs1?d2:d1;
+    const bRet=retailIs1?b1:b2, bKal=retailIs1?b2:b1;
+    // Retail payout = total_staked + tiny cushion -> sRet * dRet = bank + 0.50 => sRet = (bank + 0.50) / dRet
+    let sRet=Math.max(5,Math.round(((bank+0.50)/dRet)/5)*5);
+    let sKal=Math.max(1,Math.round(bank-sRet));
+    if(bRet!=null&&sRet>bRet){sRet=Math.floor(bRet/5)*5;sKal=Math.max(1,Math.round(sRet*(dRet-1)))}
+    if(bKal!=null&&sKal>bKal){sKal=Math.floor(bKal);sRet=Math.max(5,Math.round((sKal/(dRet-1))/5)*5)}
+    const tot=sRet+sKal, pRet=sRet*dRet-tot, pKal=sKal*dKal-tot;
+    if(pRet>=-0.50&&pKal>pRet&&pKal>0){
+      const s1=retailIs1?sRet:sKal, s2=retailIs1?sKal:sRet;
+      const p1=retailIs1?pRet:pKal, p2=retailIs1?pKal:pRet;
+      return {s1,s2,tot,p1,p2,mn:Math.min(p1,p2),tiltedToKalshi:true,limited};
+    }
+  }
+
+  const st1=ex1?1:5,st2=ex2?1:5,e1=bank*f1,e2=bank*f2;
+  const base1=Math.max(st1,Math.round(e1/st1)*st1),base2=Math.max(st2,Math.round(e2/st2)*st2);
+  let best=null;
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+    const s1=base1+i*st1,s2=base2+j*st2;
+    if(s1<=0||s2<=0)continue;if(b1!=null&&s1>b1)continue;if(b2!=null&&s2>b2)continue;
+    const tot=s1+s2,p1=s1*d1-tot,p2=s2*d2-tot,mn=Math.min(p1,p2);
+    if(!best||mn>best.mn)best={s1,s2,tot,p1,p2,mn};
+  }
+  if(!best||best.mn<=0){const s1=Math.floor(e1*100)/100,s2=Math.floor(e2*100)/100,tot=s1+s2;best={s1,s2,tot,p1:s1*d1-tot,p2:s2*d2-tot,mn:Math.min(s1*d1-tot,s2*d2-tot),exact:true}}
+  best.limited=limited;return best;
+}
+
+function legHTML(step,L,note,league,uid){
+  const bi=bookInfo(L.book),u=leagueUrl(L.book,league,L.k);
+  const heatVal=Number(S.heat[bi.short]||0);
+  const hotBadge=(!isK(L.book)&&heatVal>=350)?` <span class="pill hot" title="Up +$${heatVal} on ${bi.short} - avoid winning big here">🔥 HOT +$${heatVal}</span>`:'';
+  let rules='',extra='',fireBtn='';
+  if(L.k){
+    const maxC=L.w==null?null:kalshiMaxCents(amToDec(L.w));
+    const n=Math.max(1,Math.floor(L.stake/(L.k.eff_cost||L.k.ask)));
+    const estCost=n*(L.k.eff_cost||L.k.ask);
+    const rhInfo=L.k.rh_gold_am!=null?`<div class="leg-k" style="color:#00E676">🪶 <b>Robinhood Gold P2P:</b> eff ${fmtAm(L.k.rh_gold_am)} (${Math.round((L.k.rh_gold_eff_cost||L.k.ask)*1000)/10}¢/sh after 5%+$0.01)</div>`:'';
+    extra=`<div class="leg-k">Buy <b>${n}</b> contracts · <b>${esc(String(L.k.side||'').toUpperCase())}</b> on <code>${esc(L.k.ticker)}</code> · limit ${Math.round(L.k.ask*100)}¢</div>${rhInfo}`;
+    if(maxC)rules=`<div class="rule ok">✅ Still good up to ${maxC}¢</div><div class="rule no">⛔ Skip if price is above ${maxC}¢</div>`;
+    const bid='fk_'+(uid||Math.random().toString(36).slice(2,7));
+    const apiBtn=IS_LOCAL?`<button id="${bid}" class="fire-kalshi" onclick="fireKalshiLeg('${jsq(bid)}','${jsq(L.k.ticker)}','${jsq(L.k.side)}',${n},${L.k.ask},${estCost.toFixed(2)})">⚡ FIRE KALSHI API (${n}x)</button>`:'';
+    const rhHref=iosLaunchHref('Robinhood','https://robinhood.com/');
+    const rhTarget=(IS_IOS&&S.iosShortcuts)?'_self':'_blank';
+    fireBtn=`<a class="btn" style="border-color:#00E676;color:#00E676" href="${esc(rhHref)}" target="${rhTarget}" rel="noopener noreferrer">🪶 ${IS_IOS?'Robinhood App':'Robinhood ↗'}</a>${apiBtn}`;
+  }else if(L.w!=null){
+    rules=`<div class="rule ok">✅ Still good down to ${fmtAm(L.w)}</div><div class="rule no">⛔ Skip if worse than ${fmtAm(L.w)}</div>`;
+  }
+  const teamSearch=shortTeam(L.text).split(' ').slice(-1)[0]||shortTeam(L.text);
+  const iosHref=iosLaunchHref(bi.short,u);
+  const iosTarget=(IS_IOS&&S.iosShortcuts)?'_self':'_blank';
+  const openBtn=IS_IOS
+    ? `<a class="btn" style="background:var(--green);color:#03140b;border:none" href="${esc(iosHref)}" target="${iosTarget}" rel="noopener noreferrer" onclick="copyText('${jsq(teamSearch)}','team ${jsq(teamSearch)}')">📱 Open ${esc(bi.short)}</a>${S.iosShortcuts?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Open web">🌐</a>`:''}`
+    : `<a class="btn" href="${esc(u)}" target="wr_${esc(bi.short)}" rel="noopener">Open ${esc(bi.short)} ↗</a>`;
+  return `<div class="leg" style="--bc:${esc(bi.color)}">
+    <div class="leg-step">${step}</div>
+    <div class="leg-book" style="color:${esc(bi.color)}">${esc(bi.short.toUpperCase())}${hotBadge}</div>
+    <div class="leg-bet">${esc(L.text)}</div>
+    <div class="leg-row"><span class="leg-odds">${L.oddsHTML||fmtAm(L.am)}</span><span class="leg-stake">BET ${money0(L.stake)}</span></div>
+    ${note?`<div class="leg-k">${note}</div>`:''}${extra}${rules}
+    <div class="leg-pay">If this wins → ${money(L.payout!=null?L.payout:L.stake*L.d)} back</div>
+    <div class="btn-row">
+      ${openBtn}
+      <button class="copy-btn" onclick="copyText('${jsq(L.stake)}','stake $${jsq(L.stake)}')">📋 Copy $${L.stake}</button>
+      <button class="copy-btn" onclick="copyText('${jsq(teamSearch)}','team ${jsq(teamSearch)}')">📋 Team</button>
+      ${fireBtn}
+    </div>
+  </div>`;
+}
+
+function arbCard(a,i,cardClass){
+  const p=planArb(a);
+  const L1={book:a.book_1,text:a.bet_text_1||a.side_1,am:a.odds_1_am,d:a.odds_1_dec,stake:p.s1,k:a.kalshi_1,w:a.walkaway_1_am};
+  const L2={book:a.book_2,text:a.bet_text_2||a.side_2,am:a.odds_2_am,d:a.odds_2_dec,stake:p.s2,k:a.kalshi_2,w:a.walkaway_2_am};
+  let first=L1,second=L2;
+  if(isK(L1.book)&&!isK(L2.book)){first=L2;second=L1}
+  else if(!isK(L1.book)&&!isK(L2.book)&&L2.d>L1.d){first=L2;second=L1}
+  const rcKey=(cardClass||'v')+'_'+i;
+  RC[rcKey]={k:!!second.k};
+  const u1=leagueUrl(first.book,a.league,first.k),u2=leagueUrl(second.book,a.league,second.k);
+  const n1=bookInfo(first.book).short,n2=bookInfo(second.book).short;
+  const searchKey=shortTeam(first.text).split(' ').slice(-1)[0]||shortTeam(first.text);
+  const ageMin=a.first_seen_ts?Math.max(0,Math.round((Date.now()/1000-a.first_seen_ts)/60)):null;
+  const seenAt=S.seen[a.sig];const isNew=seenAt&&(Date.now()-seenAt<5*60000);
+  const isP2P=a.includes_kalshi;
+  const headProfit=p.tiltedToKalshi?`+${money(Math.max(p.p1,p.p2)).replace('$','$')} ON KALSHI (${money(p.mn)} min)`:`+${money(p.mn).replace('$','$')} GUARANTEED`;
+  const extraCls=cardClass==='live'?'live-game':(cardClass==='watch'?'unverified':'');
+  return `<div class="arb-card ${extraCls} ${isNew?'is-new':''}">
+    <div class="arb-head"><div>
+      <div class="arb-profit">${headProfit}</div>
+      <div class="arb-sub">${esc(a.league)} · ${esc(a.market_type)} · +${a.arb_roi_pct.toFixed(2)}% · ${money0(p.tot)} total staked</div>
+    </div><div style="display:flex;gap:5px;flex-wrap:wrap">${a.is_live_game?'<span class="pill live">🔴 LIVE</span>':''}${isP2P?'<span class="pill p2p">🛡️ P2P KALSHI</span>':''}${isNew?'<span class="pill new">NEW</span>':''}</div></div>
+    <div class="arb-game">${esc(a.game)}</div>
+    <div class="arb-meta">🕒 ${esc(a.start_et)}${ageMin!=null?` · spotted ${ageMin<1?'just now':ageMin+' min ago'}`:''}${a.unverified_reason?` · <span class="warn">⚠️ ${esc(a.unverified_reason)}</span>`:''}${p.tiltedToKalshi?' · <span class="g">🛡️ Profit tilted to Kalshi (retail book stays breakeven!)</span>':''}${p.limited?` · <span class="warn">⚠ sized to your ${esc(p.limited)} balance</span>`:''}${p.exact?' · <span class="warn">exact-cent stakes</span>':''}</div>
+    ${IS_IOS
+      ? `<a class="btn" style="display:block;width:100%;text-align:center;margin-top:10px;padding:12px 14px;font-size:15px;font-weight:900;background:linear-gradient(90deg,#00E676,#00D395);color:#02160c;border:none;border-radius:9px" href="${esc(iosLaunchHref(n1,u1))}" target="${S.iosShortcuts?'_self':'_blank'}" rel="noopener noreferrer" onclick="copyText('${jsq(searchKey)}','team ${jsq(searchKey)}')">📱 STEP 1: OPEN ${esc(n1.toUpperCase())} (Copies "${esc(searchKey)}")</a>`
+      : `<button class="launch-both" onclick="launchBoth('${jsq(u1)}','${jsq(n1)}','${jsq(u2)}','${jsq(n2)}','${jsq(searchKey)}')">⚡ LAUNCH BOTH: ${esc(n1.toUpperCase())} + ${esc(n2.toUpperCase())} (Copies "${esc(searchKey)}")</button>`}
+    <div class="legs" style="margin-top:10px">${legHTML('STEP 1 · BET THIS FIRST',first,'',a.league,'a1_'+rcKey)}${legHTML('STEP 2 · THEN IMMEDIATELY',second,'',a.league,'a2_'+rcKey)}</div>
+    <div class="outcomes">If <b>${esc(shortTeam(L1.text))}</b> wins: <b class="g">${p.p1>=0?'+':''}${money(p.p1)}</b> &nbsp;·&nbsp; If <b>${esc(shortTeam(L2.text))}</b> wins: <b class="g">${p.p2>=0?'+':''}${money(p.p2)}</b></div>
+    <details class="recalc"><summary>🔁 Line moved after Step 1? Recalculate Step 2</summary>
+      <div class="rc-grid">
+        <label>Step 1 odds you GOT<input id="rc_a_${rcKey}" value="${first.k?Math.round(first.k.ask*100)+'c':fmtAm(first.am)}" oninput="recalc('${rcKey}')"></label>
+        <label>Step 1 stake placed $<input id="rc_s_${rcKey}" value="${first.stake}" oninput="recalc('${rcKey}')"></label>
+        <label>Step 2 odds NOW<input id="rc_b_${rcKey}" value="${second.k?Math.round(second.k.ask*100)+'c':fmtAm(second.am)}" oninput="recalc('${rcKey}')"></label>
+      </div><div class="rc-out" id="rc_o_${rcKey}"></div>
+    </details>
+  </div>`;
+}
+
+function recalc(i){
+  const a=parseOdds($('rc_a_'+i).value),s=Number($('rc_s_'+i).value),b=parseOdds($('rc_b_'+i).value),o=$('rc_o_'+i);
+  if(!a||!b||!s){o.innerHTML='<span class="muted">Enter odds like +250, -230, or 58c</span>';return}
+  let h=s*a/b;h=RC[i]&&RC[i].k?Math.round(h*100)/100:Math.round(h);
+  const tot=s+h,pa=s*a-tot,pb=h*b-tot,mn=Math.min(pa,pb);
+  o.innerHTML=`Bet <b class="g">${money0(h)}</b> on Step 2 → if Step 1 wins <b>${money(pa)}</b> · if Step 2 wins <b>${money(pb)}</b> &nbsp; ${mn>=0?'<span class="g">✅ still locked in profit</span>':`<span class="r">⛔ no longer risk-free (worst case ${money(mn)}). Wait for the line to come back or take the small loss to stay hedged.</span>`}`;
+}
+
+/* ---------- BOOST OPTIMIZER ---------- */
+function boostTypeChanged(){const t=$('bType').value;$('bPctWrap').classList.toggle('hidden',t!=='boost');$('bCapWrap').classList.toggle('hidden',t!=='boost');$('bMaxLbl').textContent=t==='bonus'?'Bonus bet amount $':(t==='nosweat'?'No Sweat max $':'Max wager $')}
+function addBoost(){
+  const minTxt=$('bMin').value.trim();const minOdds=minTxt?Number(minTxt.replace('+','')):null;
+  const b={id:Date.now(),book:$('bBook').value,type:$('bType').value,pct:Number($('bPct').value)||0,max:Number($('bMax').value)||0,cap:$('bCap').value?Number($('bCap').value):null,sport:$('bSport').value,market:$('bMarket').value,minOdds:(minOdds&&Math.abs(minOdds)>=100)?minOdds:null,label:$('bLabel').value.trim()};
+  if(!b.max){alert('Enter the max wager / bonus amount');return}
+  if(b.type==='boost'&&!b.pct){alert('Enter the boost %');return}
+  S.boosts.push(b);LS.set('boosts',S.boosts);$('bLabel').value='';renderBoosts();
+}
+function delBoost(id){S.boosts=S.boosts.filter(b=>b.id!==id);LS.set('boosts',S.boosts);renderBoosts()}
+
+function bestPlays(b){
+  const res=[],now=Date.now();
+  for(const g of (BOARD.games||[])){
+    if(b.sport!=='ANY'&&g.league!==b.sport)continue;
+    if(g.start_iso&&new Date(g.start_iso).getTime()<now)continue;
+    for(const m of g.mk){
+      if(b.market!=='ANY'&&!m.key.startsWith(b.market))continue;
+      for(let s=0;s<2;s++){
+        const side=m.sides[s],opp=m.sides[1-s];
+        const mine=side.offers.find(o=>bookInfo(o.b).short===b.book);if(!mine)continue;
+        if(b.minOdds!=null&&mine.am<b.minOdds)continue;
+        const hedges=opp.offers.filter(o=>bookInfo(o.b).short!==b.book);if(!hedges.length)continue;
+        const h=hedges.reduce((x,y)=>y.d>x.d?y:x);
+        const M=b.max;let dEff,H,pWin,pHedge;
+        if(b.type==='boost'){
+          let extra=(mine.d-1)*M*b.pct/100;if(b.cap)extra=Math.min(extra,b.cap);
+          dEff=mine.d+extra/M;H=M*dEff/h.d;H=h.k?Math.round(H*100)/100:Math.round(H);
+          pWin=M*dEff-M-H;pHedge=H*h.d-H-M;
+        }else if(b.type==='nosweat'){
+          const R=M*0.70;dEff=mine.d;H=(M*mine.d-R)/h.d;if(H<=0)continue;
+          H=h.k?Math.round(H*100)/100:Math.max(5,Math.round(H/5)*5);
+          pWin=M*(mine.d-1)-H;pHedge=H*(h.d-1)-M+R;
+        }else{
+          dEff=mine.d;H=M*(mine.d-1)/h.d;H=h.k?Math.round(H*100)/100:Math.round(H);
+          pWin=M*(mine.d-1)-H;pHedge=H*h.d-H;
+        }
+        res.push({g,m,side,opp,mine,h,dEff,H,pWin,pHedge,profit:Math.min(pWin,pHedge)});
+      }
+    }
+  }
+  res.sort((x,y)=>y.profit-x.profit);return res.slice(0,3);
+}
+
+function boostCard(b){
+  const title=b.type==='bonus'?`${esc(b.book)} $${b.max} Bonus Bet`:(b.type==='nosweat'?`${esc(b.book)} $${b.max} No Sweat Bet`:`${esc(b.book)} ${b.pct}% Profit Boost · max $${b.max}${b.cap?` · cap $${b.cap}`:''}`);
+  const filt=[b.sport!=='ANY'?b.sport:null,b.market!=='ANY'?({ML:'Moneyline',SP:'Spread',TO:'Total'}[b.market]):null,b.minOdds!=null?`min ${fmtAm(b.minOdds)}`:null].filter(Boolean).join(' · ');
+  const del=`<button onclick="delBoost(${b.id})" title="Used it / remove">✓ Used / Remove</button>`;
+  const plays=bestPlays(b);
+  if(!plays.length)return `<div class="arb-card boost"><div class="arb-head"><div><div class="arb-sub">${title}${b.label?' · '+esc(b.label):''}</div><div class="arb-game">No eligible lines on the board right now</div><div class="arb-meta">${esc(filt||'Any sport / market')} · try Scan Now or loosen the filters</div></div>${del}</div></div>`;
+  const P=plays[0];
+  const boostedAm=Math.round(decToAmX(P.dEff));
+  const conv=b.type==='bonus'?` · ${(P.profit/b.max*100).toFixed(0)}% of bonus converted to cash`:` · ${(P.profit/b.max*100).toFixed(1)}% return on the $${b.max}`;
+  let hedgeWalk=null;
+  if(b.type==='boost'){const hdMin=P.dEff/(P.dEff-1);hedgeWalk=Math.ceil(decToAmX(hdMin*1.002)-1e-9)}
+  const L1={book:P.mine.b,text:P.side.name+(P.m.key==='ML'?'':'  ('+P.m.label+')'),am:P.mine.am,d:P.mine.d,stake:b.max,
+    oddsHTML:b.type==='boost'?`${fmtAm(P.mine.am)} <span style="font-size:15px;color:var(--blue)">→ ${fmtAm(boostedAm)}</span>`:fmtAm(P.mine.am),
+    payout:b.type==='boost'?b.max*P.dEff:(b.type==='nosweat'?b.max*P.mine.d:b.max*(P.mine.d-1))};
+  const L2={book:P.h.b,text:P.opp.name+(P.m.key==='ML'?'':'  ('+P.m.label+')'),am:P.h.am,d:P.h.d,stake:P.H,k:P.h.k||null,w:hedgeWalk};
+  const n1=b.type==='boost'?`⚡ Turn ON your ${b.pct}% boost in the ${esc(b.book)} bet slip`:(b.type==='nosweat'?`🛡️ Turn ON your $${b.max} No Sweat token (loss refunds $${b.max} Bonus Bet ≈ $${(b.max*0.7).toFixed(0)} cash)`:`🎟 Use your $${b.max} bonus bet (stake is not returned)`);
+  const alts=plays.slice(1).map(x=>`<div>• ${esc(x.g.game)}: ${esc(x.side.name)} ${fmtAm(x.mine.am)} vs ${esc(bookInfo(x.h.b).short)} ${fmtAm(x.h.am)} → <b class="g">+${money(x.profit).replace('-','')}</b></div>`).join('');
+  return `<div class="arb-card boost">
+    <div class="arb-head"><div>
+      <div class="arb-profit">${P.profit>=0?'+':''}${money(P.profit)} GUARANTEED</div>
+      <div class="arb-sub">${title}${b.label?' · '+esc(b.label):''}${conv}</div>
+    </div>${del}</div>
+    <div class="arb-game">${esc(P.g.game)}</div>
+    <div class="arb-meta">🕒 ${esc(P.g.start_et)} · ${esc(P.g.league)} · ${esc(P.m.label)}${filt?' · '+esc(filt):''}</div>
+    <div class="legs">${legHTML('STEP 1 · BOOSTED BET',L1,n1,P.g.league,'b1_'+b.id)}${legHTML('STEP 2 · HEDGE',L2,'',P.g.league,'b2_'+b.id)}</div>
+    <div class="outcomes">If boosted bet wins: <b class="g">${money(P.pWin)}</b> &nbsp;·&nbsp; If hedge wins: <b class="g">${money(P.pHedge)}</b></div>
+    ${alts?`<div class="alt">Next best options:${alts}</div>`:''}
+  </div>`;
+}
+function renderBoosts(){
+  const c=$('boostCards');
+  const bb=$('badgeBoosts');if(bb){bb.textContent=S.boosts.length;bb.classList.toggle('zero',S.boosts.length===0)}
+  if(!S.boosts.length){c.innerHTML='<div class="empty">No boosts added yet. Add each profit boost or bonus bet you have today (e.g. FanDuel 50% max $25, DraftKings $10 bonus bet) and the best guaranteed play appears here.</div>';return}
+  c.innerHTML=S.boosts.map(boostCard).join('');
+}
+
+/* ---------- HEDGE CALC ---------- */
+function hedgeCalc(){
+  const a=parseOdds($('hA').value),s=Number($('hS').value),b=parseOdds($('hB').value),t=$('hT').value,pct=Number($('hP').value)||0,o=$('hOut');
+  if(!a||!b||!s){o.innerHTML='<span class="muted">Enter odds like +250, -230, or 58c</span>';return}
+  let H,pa,pb;
+  if(t==='bonus'){H=s*(a-1)/b;pa=s*(a-1)-H;pb=H*b-H}
+  else{const dE=t==='boost'?a+(a-1)*pct/100:a;H=s*dE/b;pa=s*dE-s-H;pb=H*b-H-s}
+  o.innerHTML=`Hedge: bet <b class="g" style="font-size:18px">${money(H)}</b> on Bet B (round to $${Math.round(H)}) → if A wins <b>${money(pa)}</b> · if B wins <b>${money(pb)}</b> ${Math.min(pa,pb)>=0?'<span class="g">✅ guaranteed</span>':'<span class="r">⛔ not risk-free at these odds</span>'}`;
+}
+
+/* ---------- EXTRAS ---------- */
+function renderExtras(){
+  const mids=(SCAN.polish_middles||[]),evs=(SCAN.ohio_plus_ev||[]),wh=(SCAN.whale_maker_signals||[]),kev=(SCAN.kalshi_sports_ev||[]);
+  let h='<b>Middles</b> <span class="muted">(small worst-case cost, both bets win if the score lands in the gap)</span>';
+  h+=mids.length?`<table><tr><th>Game</th><th>Gap</th><th>Leg 1</th><th>Leg 2</th><th>Worst case</th><th>Middle hits</th></tr>${mids.slice(0,8).map(m=>`<tr><td>${esc(m.game)}<br><span class="muted">${esc(m.start_et)}</span></td><td>${m.gap_points} pts</td><td>${esc(m.book_1)}: ${esc(m.side_1)} $${m.stake_1_usd.toFixed(0)}</td><td>${esc(m.book_2)}: ${esc(m.side_2)} $${m.stake_2_usd.toFixed(0)}</td><td class="warn">${money(m.worst_case_usd)}</td><td class="g">+${money(m.double_win_jackpot_usd).replace('-','')}</td></tr>`).join('')}</table>`:'<p class="muted">None right now.</p>';
+  h+='<br><b>+EV outliers</b> <span class="muted">(not guaranteed; long-run edge vs sharp consensus)</span>';
+  h+=evs.length?`<table><tr><th>Game</th><th>Bet</th><th>App</th><th>Odds</th><th>Fair</th><th>Edge</th><th>Half-Kelly on $500</th></tr>${evs.slice(0,10).map(e=>`<tr><td>${esc(e.game)}<br><span class="muted">${esc(e.start_et)}</span></td><td>${esc(e.selection)}</td><td>${esc(e.book)}</td><td>${fmtAm(e.odds_am)}</td><td>${fmtAm(e.sharp_fair_am)}</td><td class="g">+${e.ev_pct}%</td><td>$${e.recommended_on_500_usd}</td></tr>`).join('')}</table>`:'<p class="muted">None right now.</p>';
+  h+=`<br><b>Kalshi auto-signals</b> <span class="muted">(${kev.length} sports +EV · ${wh.length} whale maker spots; these auto-trade on Kalshi)</span>`;
+  $('extras').innerHTML=h;
+}
+
+/* ---------- MASTER ON/OFF SWITCH ---------- */
+function renderMasterSwitch(){
+  const b=$('masterSwitchBtn'), p=$('pausedBanner');
+  if(!b)return;
+  b.classList.toggle('switch-on',SCANNER_ON);
+  b.classList.toggle('switch-off',!SCANNER_ON);
+  b.textContent=SCANNER_ON?`🟢 SCANNER: ON (${SCAN_MINS}m)`:'🔴 SCANNER: OFF (PAUSED)';
+  if(p)p.classList.toggle('hidden',SCANNER_ON);
+}
+async function toggleScanner(){
+  const next=!SCANNER_ON;
+  SCANNER_ON=next;
+  PENDING_TOGGLE_UNTIL=Date.now()+18000;
+  renderMasterSwitch();
+  renderStatus();
+  try{
+    if(IS_LOCAL){
+      const r=await fetch('/api/toggle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:next})});
+      const j=await r.json();
+      SCANNER_ON=j.scanner_enabled!==false;
+      renderMasterSwitch();
+      renderStatus();
+      showToast(SCANNER_ON?`🟢 Scanner ON — scanning every ${SCAN_MINS} min!`:'🔴 Scanner OFF — 0 API calls & 0 alerts');
+      if(SCANNER_ON)setTimeout(load,4000);
+    }else{
+      await fetch(CTRL_NTFY_URL,{method:'POST',body:JSON.stringify({scanner_enabled:next,ts:Math.floor(Date.now()/1000)})});
+      showToast(next?`🟢 Turn-ON command sent! PC resumes ${SCAN_MINS}m scans in ~8s`:'🔴 Turn-OFF command sent! PC pauses API calls & alerts in ~8s');
+      setTimeout(load,9000);
+    }
+  }catch(e){
+    showToast('⚠ Could not send toggle command: '+e.message);
+  }
+}
+
+/* ---------- STATUS / ALERTS ---------- */
+function renderStatus(){
+  const el=$('status');
+  const k=SCAN&&SCAN.kalshi_live_account;$('kalshiPill').textContent=k?`Kalshi cash $${Number(k.cash).toFixed(2)}`:'';
+  if(!SCANNER_ON){el.className='pill bad';el.textContent='🔴 PAUSED · 0 API calls · 0 alerts';return}
+  if(SERVER.scanning){el.className='pill warn';el.textContent='⏳ Scanning all 9 Ohio books + Kalshi…';return}
+  const t=SCAN&&SCAN.scanned_at;if(!t){el.className='pill bad';el.textContent='No scan yet. Click Scan Now';return}
+  const age=(Date.now()-new Date(t.replace(' ','T')).getTime())/60000;
+  el.className='pill '+(age<8?'ok':age<20?'warn':'bad');
+  el.textContent=`${age<8?'🟢':age<20?'🟡':'🔴'} Scanned ${age<1?'just now':Math.round(age)+' min ago'} · ${(SCAN.stats||{}).games_scanned||0} games`+(SERVER.last_error?' · last error: '+SERVER.last_error:'');
+}
+function beep(){if(!S.sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)();[880,1175,1568].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);const t=c.currentTime+i*0.18;g.gain.setValueAtTime(0.2,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);o.start(t);o.stop(t+0.17)})}catch(e){}}
+function notifyNew(list){
+  beep();
+  if('Notification' in window&&Notification.permission==='granted'){
+    list.slice(0,3).forEach(a=>{const p=planArb(a);try{new Notification(`LOCK +${money(p.mn)} · ${a.league}`,{body:`${a.game}\n${bookInfo(a.book_1).short} ${fmtAm(a.odds_1_am)} / ${bookInfo(a.book_2).short} ${fmtAm(a.odds_2_am)}`})}catch(e){}});
+  }
+}
+function enableNotify(){if('Notification' in window)Notification.requestPermission().then(p=>alert(p==='granted'?'Desktop alerts on. New arbs will pop up + beep.':'Desktop alerts blocked in this window.'))}
+function toggleSound(){S.sound=!S.sound;LS.set('sound',S.sound);['soundBtn','soundBtnMob'].forEach(id=>{const b=$(id);if(b)b.textContent=S.sound?'🔔 Sound On':'🔕 Sound Off'});if(S.sound)beep()}
+function toggle(id){$(id).classList.toggle('hidden')}
+function setBankroll(v){S.bankroll=Math.max(20,Number(v)||500);LS.set('bankroll',S.bankroll);$('bankroll').value=S.bankroll;const bm=$('bankrollMob');if(bm)bm.value=S.bankroll;renderArbs()}
+
+function renderBalances(){
+  const g=$('balGrid');if(g.dataset.built)return;g.dataset.built='1';
+  g.innerHTML=BOOKS.map(b=>`<label style="color:${esc(b.color)}">${esc(b.short)}<input type="number" min="0" step="5" placeholder="no limit" value="${S.balances[b.short]!=null?esc(S.balances[b.short]):''}" oninput="setBal('${esc(b.short)}',this.value)"></label>`).join('');
+  $('heatGrid').innerHTML=BOOKS.filter(b=>!isK(b.short)).map(b=>`<label style="color:${esc(b.color)}">${esc(b.short)} Net $<input type="number" step="10" placeholder="0" value="${S.heat[b.short]!=null?esc(S.heat[b.short]):''}" oninput="setHeat('${esc(b.short)}',this.value)"></label>`).join('');
+  $('bBook').innerHTML=BOOKS.filter(b=>!isK(b.short)).map(b=>`<option>${esc(b.short)}</option>`).join('');
+}
+function setBal(k,v){if(v==='')delete S.balances[k];else S.balances[k]=Number(v);LS.set('balances',S.balances);renderArbs();renderBoosts()}
+function setHeat(k,v){if(v==='')delete S.heat[k];else S.heat[k]=Number(v);LS.set('heat',S.heat);renderArbs()}
+
+function renderArbs(){
+  let live=[...((SCAN&&SCAN.live_in_game_arbs)||[])];
+  let arbs=[...((SCAN&&SCAN.guaranteed_arbs)||[])];
+  let watch=[...((SCAN&&SCAN.unverified_big_arbs)||[])];
+  if(S.p2pTilt){
+    live.sort((a,b)=>(b.includes_kalshi?1:0)-(a.includes_kalshi?1:0)||(b.arb_roi_pct-a.arb_roi_pct));
+    arbs.sort((a,b)=>(b.includes_kalshi?1:0)-(a.includes_kalshi?1:0)||(b.arb_roi_pct-a.arb_roi_pct));
+  }
+  RC={};
+  $('liveCount').textContent=live.length;
+  $('liveSection').classList.toggle('hidden',live.length===0);
+  $('liveCards').innerHTML=live.map((a,i)=>arbCard(a,i,'live')).join('');
+
+  $('arbCount').textContent=arbs.length;
+  $('arbCards').innerHTML=arbs.length?arbs.map((a,i)=>arbCard(a,i,'v')).join(''):'<div class="empty">No verified pre-game arbs open this minute. Auto-rescanning every 1 min when ON — meanwhile use the Boost &amp; No-Sweat Optimizer below!</div>';
+
+  $('watchCount').textContent=watch.length;
+  $('watchCards').innerHTML=watch.length?watch.map((a,i)=>arbCard(a,i,'watch')).join(''):'<div class="muted">No unverified high-ROI spikes right now.</div>';
+  const bs=$('badgeStrike');if(bs){const tot=live.length+arbs.length;bs.textContent=tot;bs.classList.toggle('zero',tot===0)}
+}
+
+function renderAll(){
+  renderBalances();
+  const arbs=(SCAN&&SCAN.guaranteed_arbs)||[];
+  const fresh=arbs.filter(a=>a.sig&&!S.seen[a.sig]);
+  fresh.forEach(a=>{S.seen[a.sig]=Date.now()});
+  const keys=Object.keys(S.seen);if(keys.length>400)keys.sort((x,y)=>S.seen[x]-S.seen[y]).slice(0,keys.length-400).forEach(k=>delete S.seen[k]);
+  LS.set('seen2',S.seen);
+  if(!FIRST_LOAD&&fresh.length)notifyNew(fresh);
+  FIRST_LOAD=false;
+  renderStatus();renderArbs();renderBoosts();renderExtras();
+}
+
+async function load(){
+  if(!IS_LOCAL&&(!UNLOCKED||!GIST_RAW_URL))return;
+  try{
+    if(IS_LOCAL){
+      const r=await fetch('/api/data',{cache:'no-store'});const j=await r.json();
+      SCAN=j.scan||{};SERVER=j.server||{};BOOKS=j.books||[];
+      if(Date.now()>PENDING_TOGGLE_UNTIL&&typeof j.scanner_enabled==='boolean')SCANNER_ON=j.scanner_enabled;
+      if(j.scan_interval_minutes)SCAN_MINS=j.scan_interval_minutes;
+      if(j.board_stamp!==BOARD_STAMP){const rb=await fetch('/api/board',{cache:'no-store'});BOARD=await rb.json();BOARD_STAMP=j.board_stamp}
+    }else{
+      const r=await fetch(GIST_RAW_URL+'?t='+Date.now(),{cache:'no-store'});let j=await r.json();
+      if(j&&j.enc&&j.iv&&j.ct&&AES_KEY){j=await decryptObj(AES_KEY,j.iv,j.ct)}
+      SCAN=j||{};SERVER={scanning:false};BOOKS=j.books||[];BOARD={games:j.board_games||[]};
+      if(Date.now()>PENDING_TOGGLE_UNTIL&&typeof j.scanner_enabled==='boolean')SCANNER_ON=j.scanner_enabled;
+      if(j.scan_interval_minutes)SCAN_MINS=j.scan_interval_minutes;
+    }
+    renderMasterSwitch();
+    renderAll();
+  }catch(e){$('status').className='pill bad';$('status').textContent=IS_LOCAL?'⚠ War Room server offline. Relaunch from Desktop shortcut':'⚠ Could not load 5G live feed — tap Refresh'}
+}
+async function scanNow(){
+  if(!IS_LOCAL){showToast('Refreshing 5G live feed...');await load();return}
+  try{await fetch('/api/scan',{method:'POST'})}catch(e){return}
+  SERVER.scanning=true;renderStatus();
+  const iv=setInterval(async()=>{try{const s=await(await fetch('/api/status',{cache:'no-store'})).json();SERVER=s;renderStatus();if(!s.scanning){clearInterval(iv);load()}}catch(e){clearInterval(iv)}},2500);
+}
+
+if(!IS_LOCAL){$('scanBtn').textContent='🔄 Refresh 5G Feed'}
+$('bankroll').value=S.bankroll;if($('bankrollMob'))$('bankrollMob').value=S.bankroll;
+['soundBtn','soundBtnMob'].forEach(id=>{const b=$(id);if(b)b.textContent=S.sound?'🔔 Sound On':'🔕 Sound Off'});
+updateTiltBtn();
+updateIosShortcutsBtn();
+switchTab(LS.get('tab','strike'));
+boostTypeChanged();hedgeCalc();
+(async()=>{
+  if(IS_LOCAL){load()}
+  else{
+    const saved=LS.get('pin','');
+    if(saved&&await tryUnlock(saved,true))return;
+    $('lockOverlay').classList.remove('hidden');
+  }
+})();
+setInterval(load,20000);setInterval(renderStatus,15000);
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});}
+</script>
+</body>
+</html>
